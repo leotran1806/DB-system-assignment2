@@ -120,3 +120,16 @@ BEGIN
 END$$
 
 DELIMITER ;
+-- A1 #1: customer eligibility at order creation.
+DELIMITER $$
+CREATE TRIGGER trg_order_require_active_customer
+BEFORE INSERT ON DELIVERY_ORDER FOR EACH ROW
+BEGIN
+    DECLARE account_status VARCHAR(20);
+    SELECT AccountStatus INTO account_status FROM `USER`
+    WHERE UserID = NEW.CustomerID FOR SHARE;
+    IF NOT (account_status <=> 'active') THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Order creation requires an active customer account.';
+    END IF;
+END$$
+DELIMITER ;
