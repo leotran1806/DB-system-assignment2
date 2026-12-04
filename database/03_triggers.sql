@@ -1,8 +1,5 @@
--- ============================================================================
 -- 03_triggers.sql | A2 - Section 2.2 (1 point)
--- STARTER FILE: implement one business-constraint trigger set and one
--- derived-attribute trigger set. Test them with the scripts in database/tests.
--- ============================================================================
+
 USE parcel_delivery;
 
 -- ---------------------------------------------------------------------------
