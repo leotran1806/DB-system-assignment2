@@ -69,18 +69,15 @@ CREATE TABLE ADMIN (
 ) ENGINE = InnoDB;
 
 -- 3) CUSTOMER
--- Required attributes: UserID (PK and FK -> USER), LoyaltyPoint.
--- Constraint: LoyaltyPoint >= 0.
--- 3) CUSTOMER
+-- Required attributes: UserID (PK and FK -> USER).
+-- LoyaltyPoint is a derived attribute (earned minus redeemed points from
+-- POINT_TRANSACTION), so it is NOT stored here.
 CREATE TABLE CUSTOMER (
-    UserID       INT NOT NULL,
-    LoyaltyPoint INT NOT NULL DEFAULT 0,
+    UserID INT NOT NULL,
     CONSTRAINT pk_customer PRIMARY KEY (UserID),
     CONSTRAINT fk_customer_user FOREIGN KEY (UserID)
-        REFERENCES `USER` (UserID) ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT chk_customer_point CHECK (LoyaltyPoint >= 0)
+        REFERENCES `USER` (UserID) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE = InnoDB;
- 
 
 -- 4) SHIPPER
 -- Required attributes: UserID (PK and FK -> USER),
@@ -149,7 +146,6 @@ CREATE TABLE VEHICLE (
     VehicleType  VARCHAR(20)   NOT NULL,
     CONSTRAINT pk_vehicle PRIMARY KEY (VehicleID),
     CONSTRAINT uq_vehicle_shipper UNIQUE (ShipperID),
-    CONSTRAINT uq_vehicle_id_shipper UNIQUE (VehicleID, ShipperID),
     CONSTRAINT uq_vehicle_plate UNIQUE (LicensePlate),
     CONSTRAINT fk_vehicle_shipper FOREIGN KEY (ShipperID)
         REFERENCES SHIPPER (UserID) ON DELETE RESTRICT ON UPDATE CASCADE,
@@ -245,6 +241,7 @@ CREATE TABLE DELIVERY_ASSIGNMENT (
         CHECK (CompleteDate IS NULL OR (AcceptedDate IS NOT NULL AND CompleteDate >= AcceptedDate)),
     INDEX idx_assignment_shipper_status (ShipperID, AssignmentStatus)
 ) ENGINE = InnoDB;
+
 
 -- 10) ORDER_STATUS_LOG — Duy
 CREATE TABLE ORDER_STATUS_LOG (
