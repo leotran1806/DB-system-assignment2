@@ -6,20 +6,46 @@
 USE parcel_delivery;
 
 -- ---------------------------------------------------------------------------
--- 2.2.1 BUSINESS CONSTRAINT — Duy: A1 #6 (completed status is final).
--- Replaces the starter suggestion A1 #4 to match Duy's existing implementation.
--- Business constraint 6: a completed order cannot return to another status.
--- UPDATE can violate this rule. INSERT has no OLD status; DELETE is outside it.
--- CHECK cannot compare the previous and new versions of a row.
+-- 2.2.1 BUSINESS CONSTRAINT — Duy: A1 #6.
+-- CancellationReason is enforced by ck_order_cancel_reason in the table.
 DELIMITER $$
+CREATE TRIGGER trg_order_no_initial_completion
+BEFORE INSERT ON DELIVERY_ORDER
+FOR EACH ROW
+BEGIN
+    IF NEW.OrderStatus = 'completed' THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Create the order before completing its assignment.';
+    END IF;
+END$$
+
 CREATE TRIGGER trg_order_preserve_completed
 BEFORE UPDATE ON DELIVERY_ORDER
 FOR EACH ROW
 BEGIN
+    DECLARE v_assignment_status VARCHAR(20);
+    DECLARE v_assignment_completed DATETIME;
     IF OLD.OrderStatus = 'completed'
        AND NOT (NEW.OrderStatus <=> 'completed') THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Completed order cannot change to another status.';
+    END IF;
+
+    IF NEW.OrderStatus = 'completed' AND OLD.OrderStatus <> 'completed' THEN
+        -- Use the most recently accepted assignment, with AssignmentNo as tie breaker.
+        SELECT AssignmentStatus, CompleteDate
+          INTO v_assignment_status, v_assignment_completed
+          FROM DELIVERY_ASSIGNMENT
+         WHERE OrderID = OLD.OrderID AND AcceptedDate IS NOT NULL
+         ORDER BY AcceptedDate DESC, AssignmentNo DESC
+         LIMIT 1 FOR SHARE;
+        IF NOT (v_assignment_status <=> 'completed')
+           OR v_assignment_completed IS NULL
+           OR NEW.CompleteDate IS NULL
+           OR NEW.CompleteDate < v_assignment_completed THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Order completion requires a successfully completed assignment.';
+        END IF;
     END IF;
 END$$
 DELIMITER ;
