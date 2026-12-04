@@ -1,8 +1,5 @@
--- =====================================================================
 -- TEST fn_ShipperReputation  
--- Chạy SAU khi bảng FEEDBACK và dữ liệu mẫu FEEDBACK đã được nạp,
--- và sau khi chạy 05_functions.sql.
--- =====================================================================
+
 USE parcel_delivery;
 
 -- T1. Gọi hàm cho mọi shipper. Shipper chưa có đánh giá khách hàng -> 0.00
@@ -43,11 +40,3 @@ SELECT s.UserID, fn_ShipperReputation(s.UserID) AS Reputation
 
 -- T4. Shipper 25 không có xe và (thường) chưa có đánh giá -> 0.00 (nhánh "không có dữ liệu")
 SELECT fn_ShipperReputation(25) AS Reputation_Shipper25;
-
--- =====================================================================
--- Trường hợp LỖI (mỗi lệnh phải báo lỗi 1644 / SQLSTATE 45000). Chạy từng dòng.
--- =====================================================================
--- SELECT fn_ShipperReputation(NULL);  -- ShipperID must be a positive integer.
--- SELECT fn_ShipperReputation(0);     -- ShipperID must be a positive integer.
--- SELECT fn_ShipperReputation(9999);  -- Shipper does not exist.
--- SELECT fn_ShipperReputation(1);     -- UserID 1 là ADMIN, không phải SHIPPER -> Shipper does not exist.

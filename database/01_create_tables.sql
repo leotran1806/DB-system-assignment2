@@ -1,30 +1,8 @@
--- ============================================================================
 -- 01_create_tables.sql | Complete schema for Database Assignment 2
--- DBMS: MySQL 8.0.16+
--- Creates the parcel_delivery database and all 16 relational tables.
--- Run against a fresh schema; this is not an in-place migration script.
--- ============================================================================
+DROP DATABASE IF EXISTS parcel_delivery;
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-CREATE DATABASE IF NOT EXISTS parcel_delivery
-  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-ALTER DATABASE parcel_delivery CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS parcel_delivery;
 USE parcel_delivery;
-
--- ---------------------------------------------------------------------------
--- DDL checklist
--- Create ALL 16 relational tables. For every table, define:
---   [ ] appropriate data types and NULL/NOT NULL/default values
---   [ ] PRIMARY KEY
---   [ ] FOREIGN KEY constraints and suitable ON DELETE/ON UPDATE rules
---   [ ] UNIQUE constraints for candidate keys
---   [ ] CHECK constraints for row-level rules that can be checked in a row
---   [ ] indexes for frequently joined / searched foreign-key columns
---
--- A2 note: if a constraint can be expressed with PRIMARY KEY, FOREIGN KEY,
--- UNIQUE, NOT NULL, DEFAULT or CHECK in CREATE TABLE, do NOT implement it as
--- a trigger. Use triggers only for cross-row / cross-table business rules.
--- ---------------------------------------------------------------------------
 
 -- 1) USER
 -- Required attributes from A1:
@@ -62,7 +40,7 @@ CREATE TABLE `USER` (
     CONSTRAINT chk_user_firstname CHECK (TRIM(FirstName) <> ''),
     CONSTRAINT chk_user_lastname CHECK (TRIM(LastName) <> ''),
     CONSTRAINT chk_user_dob CHECK (DateOfBirth < CreatedDate)
-) ENGINE = InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE = InnoDB;
  
 
 -- 2) ADMIN
@@ -143,8 +121,6 @@ CREATE TABLE SHIPPER_LICENSE (
     ShipperID     INT         NOT NULL,
     LicenseNumber VARCHAR(12) NOT NULL,
     LicenseType   VARCHAR(5)  NOT NULL,
-    IssueDate     DATE        NOT NULL,
-    ExpiryDate    DATE        NOT NULL,
     CONSTRAINT pk_shipper_license PRIMARY KEY (ShipperID, LicenseNumber),
     CONSTRAINT uq_license_number UNIQUE (LicenseNumber),
     CONSTRAINT fk_license_shipper FOREIGN KEY (ShipperID)
@@ -152,9 +128,7 @@ CREATE TABLE SHIPPER_LICENSE (
     CONSTRAINT chk_license_type
         CHECK (LicenseType IN ('A1', 'A2', 'B1', 'B2', 'C')),
     CONSTRAINT chk_license_number
-        CHECK (LicenseNumber REGEXP '^[0-9]{9,12}$'),
-    CONSTRAINT chk_license_dates CHECK (ExpiryDate > IssueDate),
-    INDEX idx_license_expiry (ExpiryDate)
+        CHECK (LicenseNumber REGEXP '^[0-9]{9,12}$')
 ) ENGINE = InnoDB;
 
 -- 6) VEHICLE
@@ -221,7 +195,7 @@ CREATE TABLE DELIVERY_ORDER (
         OrderStatus <> 'cancelled' OR
         (CancellationReason IS NOT NULL AND CHAR_LENGTH(TRIM(CancellationReason)) > 0)),
     INDEX ix_order_status_created (OrderStatus, CreatedDate)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 -- 8) PACKAGE
 -- One delivery order can contain one or more packages.
@@ -245,7 +219,7 @@ CREATE TABLE `PACKAGE` (
     CONSTRAINT chk_package_dimensions CHECK (Length > 0 AND Width > 0 AND Height > 0),
     CONSTRAINT chk_package_declared_value CHECK (DeclaredValue >= 0),
     INDEX idx_package_order (OrderID)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB;
 
 -- 9) DELIVERY_ASSIGNMENT (weak entity)
 -- AssignmentStatus is kept as VARCHAR so the team's A1 vocabulary can be
@@ -261,17 +235,16 @@ CREATE TABLE DELIVERY_ASSIGNMENT (
     RejectionReason  VARCHAR(500) NULL,
     CONSTRAINT pk_delivery_assignment PRIMARY KEY (OrderID, AssignmentNo),
     CONSTRAINT fk_assignment_order FOREIGN KEY (OrderID)
-        REFERENCES DELIVERY_ORDER (OrderID) ON DELETE ON UPDATE CASCADE,
+        REFERENCES DELIVERY_ORDER (OrderID) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_assignment_shipper FOREIGN KEY (ShipperID)
-        REFERENCES SHIPPER (UserID) ON DELETE ON UPDATE CASCADE,
+        REFERENCES SHIPPER (UserID) ON DELETE RESTRICT ON UPDATE CASCADE,
     CONSTRAINT chk_assignment_no CHECK (AssignmentNo > 0),
     CONSTRAINT chk_assignment_accepted_date
         CHECK (AcceptedDate IS NULL OR AcceptedDate >= AssignedDate),
     CONSTRAINT chk_assignment_complete_date
         CHECK (CompleteDate IS NULL OR (AcceptedDate IS NOT NULL AND CompleteDate >= AcceptedDate)),
-    INDEX idx_assignment_shipper_status (ShipperID, AssignmentStatus),
-    INDEX idx_assignment_vehicle (VehicleID)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+    INDEX idx_assignment_shipper_status (ShipperID, AssignmentStatus)
+) ENGINE = InnoDB;
 
 -- 10) ORDER_STATUS_LOG — Duy
 CREATE TABLE ORDER_STATUS_LOG (
@@ -285,7 +258,7 @@ CREATE TABLE ORDER_STATUS_LOG (
     CONSTRAINT fk_status_user FOREIGN KEY (ChangedByUserID) REFERENCES `USER`(UserID),
     CONSTRAINT ck_log_status CHECK (Status IN ('placed','accepted','delivering','completed','cancelled')),
     INDEX ix_log_order_date (OrderID, ChangedDate, StatusLogID)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB;
 
 -- ============================================================================
 -- GROUP C TABLES: PAYMENTS, PROMOTIONS AND REVIEWS — Lê Tuấn
@@ -316,7 +289,7 @@ CREATE TABLE PAYMENT (
     CONSTRAINT chk_payment_status
         CHECK (PaymentStatus IN ('completed', 'pending', 'refunded')),
     INDEX idx_payment_date (PaymentDate)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB;
 
 -- 12) PROMOTION
 CREATE TABLE PROMOTION (
@@ -351,7 +324,7 @@ CREATE TABLE PROMOTION (
     CONSTRAINT chk_promo_status
         CHECK (PromotionStatus IN ('active', 'inactive', 'expired')),
     INDEX idx_promo_status_dates (PromotionStatus, StartDate, EndDate)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB;
 
 -- 13) APPLIED_TO (associative table for DELIVERY_ORDER <-> PROMOTION)
 CREATE TABLE APPLIED_TO (
@@ -367,7 +340,7 @@ CREATE TABLE APPLIED_TO (
     CONSTRAINT chk_applied_discount
         CHECK (DiscountAmount >= 0),
     INDEX idx_applied_promo (PromotionID)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB;
 
 -- 14) POINT_TRANSACTION
 CREATE TABLE POINT_TRANSACTION (
@@ -391,7 +364,7 @@ CREATE TABLE POINT_TRANSACTION (
             OR (TransactionType = 'redeem' AND PointAmount < 0)
             OR (TransactionType = 'adjustment')),
     INDEX idx_point_customer_date (CustomerID, TransactionDate)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB;
 
 -- 15) FEEDBACK
 CREATE TABLE FEEDBACK (
@@ -416,7 +389,7 @@ CREATE TABLE FEEDBACK (
     CONSTRAINT chk_feedback_type
         CHECK (FeedbackType IN ('customer', 'shipper')),
     INDEX idx_feedback_shipper (ShipperID, FeedbackType, Rating)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
+) ENGINE = InnoDB;
 
 -- 16) SHIPPER_EARNING
 CREATE TABLE SHIPPER_EARNING (
@@ -444,28 +417,4 @@ CREATE TABLE SHIPPER_EARNING (
         CHECK ((PayoutStatus = 'paid' AND PayoutDate IS NOT NULL AND PayoutDate >= EarningDate)
             OR (PayoutStatus <> 'paid' AND PayoutDate IS NULL)),
     INDEX idx_earning_shipper_date (ShipperID, EarningDate)
-) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
-
--- ---------------------------------------------------------------------------
--- A1 semantic constraints to map to CHECK / FK / UNIQUE / TRIGGER / procedure:
--- 1. Suspended/closed USER cannot create orders or accept assignments; shipper
---    can accept only while AvailabilityStatus='available'.
--- 2. Assignment vehicle belongs to assigned shipper, matches ServiceType and
---    is allowed by one of the shipper's license types.
--- 3. Sum of package weights for an order <= MaximumLoad of assigned vehicle.
--- 4. An order has at most one active (accepted) assignment at a time.
--- 5. AcceptedDate >= AssignedDate; CompleteDate >= AcceptedDate.
--- 6. Order can complete only after successful assignment completion; completed
---    cannot move backwards; cancelled order needs CancellationReason.
--- 7. Current order status equals latest ORDER_STATUS_LOG status.
--- 8. Promotion must be active/in period, meet minimum order value, and stay
---    within usage limit.
--- 9. Per-promotion and total discount calculations must be valid and bounded.
--- 10. DeliveryFee follows the team's pricing rule; FinalPrice = Fee - Discount.
--- 11. Earning only after successful delivery and belongs to completing shipper.
--- 12. Paid earning requires valid payout date; preserve historical commission.
--- 13. Feedback only after delivery, by the correct party, at most once per party.
--- 14. SHIPPER.AverageRating = average of customer-to-shipper feedback only.
--- 15. CUSTOMER.LoyaltyPoint = earned minus redeemed point transactions; balance
---     must never become negative.
--- ---------------------------------------------------------------------------
+) ENGINE = InnoDB;

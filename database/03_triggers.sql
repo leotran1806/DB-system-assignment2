@@ -120,7 +120,8 @@ BEGIN
 END$$
 
 DELIMITER ;
--- A1 #1: customer eligibility at order creation.
+
+-- SEMANTIC CONSTRAINT 1:
 DELIMITER $$
 CREATE TRIGGER trg_order_require_active_customer
 BEFORE INSERT ON DELIVERY_ORDER FOR EACH ROW
@@ -130,6 +131,33 @@ BEGIN
     WHERE UserID = NEW.CustomerID FOR SHARE;
     IF NOT (account_status <=> 'active') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Order creation requires an active customer account.';
+    END IF;
+END$$
+DELIMITER ;
+
+DELIMITER $$
+
+DROP TRIGGER IF EXISTS trg_assignment_require_active_shipper_bi$$
+CREATE TRIGGER trg_assignment_require_active_shipper_bi
+BEFORE INSERT ON DELIVERY_ASSIGNMENT
+FOR EACH ROW
+BEGIN
+    DECLARE v_account_status VARCHAR(20);
+    DECLARE v_availability_status VARCHAR(20);
+    IF NEW.AssignmentStatus = 'accepted' THEN
+        SELECT u.AccountStatus, s.AvailabilityStatus
+        INTO v_account_status, v_availability_status
+        FROM SHIPPER s
+        JOIN `USER` u ON u.UserID = s.UserID
+        WHERE s.UserID = NEW.ShipperID;
+        IF NOT (v_account_status <=> 'active') THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'An inactive Shipper cannot accept a delivery assignment.';
+        END IF;
+        IF NOT (v_availability_status <=> 'available') THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Shipper must be available to accept an assignment.';
+        END IF;
     END IF;
 END$$
 DELIMITER ;

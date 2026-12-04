@@ -131,7 +131,7 @@ BEGIN
     END LOOP;
     CLOSE earning_cursor;
 
-    -- Business policy: 5% from VND 5,000,000 net earnings; 10% from VND 10,000,000.
+    -- Business policy: 5% from VND 50,000net earnings; 10% from VND 100,000.
     IF v_total_net >= 100000 THEN
         SET v_bonus_rate = 0.10;
     ELSEIF v_total_net >= 50000 THEN

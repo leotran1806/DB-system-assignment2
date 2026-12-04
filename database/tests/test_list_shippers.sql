@@ -1,9 +1,4 @@
--- =====================================================================
 -- TEST sp_ListShippers 
--- Chạy SAU 01_create_tables.sql, 02_sample_data.sql, 04_procedures.sql.
--- Tham số: (search, availability, account_status, vehicle_type, sort_by, user_id)
--- Kết quả mong đợi dựa trên sample data hiện tại (shipper 16..25).
--- =====================================================================
 USE parcel_delivery;
 
 -- T1. Không lọc -> 10 dòng; shipper 25 có VehicleType = NULL (LEFT JOIN)
@@ -57,16 +52,3 @@ CALL sp_ListShippers(NULL, NULL, NULL, NULL, 'name', 9999);  -- 0 dòng
 -- T11. Chuỗi rỗng được coi là "không lọc" -> 10 dòng
 CALL sp_ListShippers('', '', '', '', 'name', NULL);
 
--- =====================================================================
--- Trường hợp LỖI: mỗi lệnh dưới đây phải báo lỗi 1644 (SQLSTATE 45000).
--- Bỏ comment và chạy TỪNG DÒNG (một lỗi sẽ dừng cả script nếu chạy cùng nhau).
--- =====================================================================
--- CALL sp_ListShippers(NULL, 'sleeping', NULL, NULL, 'name', NULL);  -- AvailabilityStatus must be ...
--- CALL sp_ListShippers(NULL, NULL, 'banned', NULL, 'name', NULL);    -- AccountStatus must be ...
--- CALL sp_ListShippers(NULL, NULL, NULL, 'bicycle', 'name', NULL);   -- VehicleType must be ...
--- CALL sp_ListShippers(NULL, NULL, NULL, NULL, 'name; DROP TABLE SHIPPER', NULL); -- SortBy must be ...
--- CALL sp_ListShippers(NULL, NULL, NULL, NULL, 'name', 0);           -- UserID must be a positive integer.
--- CALL sp_ListShippers(NULL, NULL, NULL, NULL, 'name', -5);          -- UserID must be a positive integer.
-
--- Lưu ý: thứ tự các tên bắt đầu bằng 'Đ' (Đạt) phụ thuộc collation utf8mb4_unicode_ci;
--- khi kiểm tra sort theo tên, chỉ cần xác nhận kết quả được sắp tăng dần theo FirstName.

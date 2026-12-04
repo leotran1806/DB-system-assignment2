@@ -1,8 +1,5 @@
--- ============================================================================
 -- test_trigger2.sql | A2 - Section 2.2.2 Derived Attribute Trigger Test Suite
--- Author: Lê Tuấn
--- Tests derivation of SHIPPER.AverageRating from FEEDBACK (INSERT, UPDATE, DELETE)
--- ============================================================================
+
 USE parcel_delivery;
 
 DELIMITER $$

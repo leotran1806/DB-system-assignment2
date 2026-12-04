@@ -30,8 +30,8 @@ INSERT INTO `USER` (UserID, Email, PhoneNumber, PasswordHash, AccountStatus, Cre
 (91006, 'nam.do@mail.com', '0912000011', SHA2('Password@123', 256), 'active', '2025-04-02', '1993-10-11', 'male', 'Nam', 'Đỗ Hoàng'),
 (91007, 'thao.vu@mail.com', '0912000012', SHA2('Password@123', 256), 'active', '2025-05-19', '1997-04-30', 'female', 'Thảo', 'Vũ Phương'),
 (91008, 'long.dinh@mail.com', '0912000013', SHA2('Password@123', 256), 'active', '2025-06-08', '2003-09-15', 'male', 'Long', 'Đinh Thanh'),
-(91009, 'yen.truong@mail.com', '0912000014', SHA2('Password@123', 256), 'suspended', '2025-07-21', '1994-02-08', 'female', 'Yến', 'Trương Hải'),
-(91010, 'quang.ly@mail.com', '0912000015', SHA2('Password@123', 256), 'closed', '2025-08-30', '1989-12-19', 'male', 'Quang', 'Lý Minh'),
+(91009, 'yen.truong@mail.com', '0912000014', SHA2('Password@123', 256), 'active', '2025-07-21', '1994-02-08', 'female', 'Yến', 'Trương Hải'),
+(91010, 'quang.ly@mail.com', '0912000015', SHA2('Password@123', 256), 'active', '2025-08-30', '1989-12-19', 'male', 'Quang', 'Lý Minh'),
 -- Admins
 (91101, 'an.nguyen@parceldelivery.vn', '0901000001', SHA2('Password@123', 256), 'active', '2024-01-10', '1980-05-12', 'male', 'An', 'Nguyễn Văn'),
 (91102, 'binh.tran@parceldelivery.vn', '0901000002', SHA2('Password@123', 256), 'active', '2024-02-15', '1985-09-03', 'female', 'Bình', 'Trần Thị'),
@@ -48,11 +48,8 @@ INSERT INTO `USER` (UserID, Email, PhoneNumber, PasswordHash, AccountStatus, Cre
 (91207, 'huy.bui@mail.com', '0971000022', SHA2('Password@123', 256), 'active', '2025-05-05', '2000-03-02', 'male', 'Huy', 'Bùi Quang'),
 (91208, 'linh.ho@mail.com', '0971000023', SHA2('Password@123', 256), 'active', '2025-06-01', '1996-08-19', 'female', 'Linh', 'Hồ Thùy'),
 (91209, 'dat.truong@mail.com', '0971000024', SHA2('Password@123', 256), 'suspended', '2025-06-18', '1993-05-26', 'male', 'Đạt', 'Trương Tiến'),
-(91210, 'hieu.ly@mail.com', '0971000025', SHA2('Password@123', 256), 'closed', '2025-07-02', '1990-10-08', 'male', 'Hiếu', 'Lý Trung'),
--- Role-less candidates (for sp_InsertShipper demo)
-(91301, 'khoa.nguyen@mail.com', '0981000026', SHA2('Password@123', 256), 'active', '2026-10-01', '1998-06-15', 'male', 'Khoa', 'Nguyễn Đăng'),
-(91302, 'bao.tran@mail.com', '0981000027', SHA2('Password@123', 256), 'active', '2026-10-15', '2010-03-15', 'male', 'Bảo', 'Trần Gia'),
-(91303, 'vy.le@mail.com', '0981000028', SHA2('Password@123', 256), 'suspended', '2026-09-20', '1996-12-01', 'female', 'Vy', 'Lê Khánh');
+(91210, 'hieu.ly@mail.com', '0971000025', SHA2('Password@123', 256), 'closed', '2025-07-02', '1990-10-08', 'male', 'Hiếu', 'Lý Trung');
+
 
 -- ADMIN (5 rows). Supervisors inserted before subordinates; admin 91105 is suspended.
 INSERT INTO ADMIN (UserID, EmployeeCode, Department, AccessLevel, HireDate, Supervisor_ID) VALUES
@@ -80,7 +77,7 @@ INSERT INTO CUSTOMER (UserID, LoyaltyPoint) VALUES
 INSERT INTO SHIPPER (UserID, NationalIdentificationNumber, AvailabilityStatus, JoinDate, ManagedByAdminID) VALUES
 (91201, '079095123401', 'available', '2025-01-15', 91101),
 (91202, '001092234502', 'available', '2025-02-01', 91101),
-(91203, '048197345603', 'busy',      '2025-02-20', 91102),
+(91203, '048197345603', 'available',      '2025-02-20', 91102),
 (91204, '092094456704', 'available', '2025-03-10', 91102),
 (91205, '075199567805', 'offline',   '2025-04-01', 91103),
 (91206, '074091678906', 'busy',      '2025-04-20', 91103),
