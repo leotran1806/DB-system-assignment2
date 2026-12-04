@@ -63,18 +63,18 @@ INSERT INTO ADMIN (UserID, EmployeeCode, Department, AccessLevel, HireDate, Supe
 (91105, 'AD005', 'Human Resources', 1, '2024-08-05', 91103);
 
 -- CUSTOMER (10 rows). 91009 is suspended, 91010 is closed.
--- NOTE: LoyaltyPoint must equal earned minus redeemed points in POINT_TRANSACTION.
-INSERT INTO CUSTOMER (UserID, LoyaltyPoint) VALUES
-(91001, 0),
-(91002, 0),
-(91003, 0),
-(91004, 0),
-(91005, 0),
-(91006, 30),
-(91007, 30),
-(91008, 50),
-(91009, 40),
-(91010, 25);
+-- NOTE: LoyaltyPoint is derived (earned minus redeemed points in POINT_TRANSACTION), not stored.
+INSERT INTO CUSTOMER (UserID) VALUES
+(91001),
+(91002),
+(91003),
+(91004),
+(91005),
+(91006),
+(91007),
+(91008),
+(91009),
+(91010);
 
 -- SHIPPER (10 rows). 91209 is suspended and 91210 is closed, so both are offline.
 INSERT INTO SHIPPER (UserID, NationalIdentificationNumber, AvailabilityStatus, JoinDate, ManagedByAdminID) VALUES
@@ -90,18 +90,18 @@ INSERT INTO SHIPPER (UserID, NationalIdentificationNumber, AvailabilityStatus, J
 (91210, '038090012310', 'offline',   '2025-07-09', 91103);
 
 -- SHIPPER_LICENSE (11 rows). Shipper 91206 holds 2 licences; licence of 91204 is expired.
-INSERT INTO SHIPPER_LICENSE (ShipperID, LicenseNumber, LicenseType) VALUES
-(91201, '790116000001', 'A1'),
-(91202, '790117000002', 'A2'),
-(91203, '790118000003', 'A1'),
-(91204, '790119000004', 'A1'),
-(91205, '790120000005', 'A2'),
-(91206, '790121000006', 'B1'),
-(91206, '790121000016', 'A1'),
-(91207, '790122000007', 'B2'),
-(91208, '790123000008', 'B2'),
-(91209, '790124000009', 'C'),
-(91210, '790125000010', 'A1');
+INSERT INTO SHIPPER_LICENSE (ShipperID, LicenseNumber, LicenseType, IssueDate, ExpiryDate) VALUES
+(91201, '790116000001', 'A1', '2020-03-15', '2030-03-15'),
+(91202, '790117000002', 'A2', '2021-06-10', '2031-06-10'),
+(91203, '790118000003', 'A1', '2022-01-20', '2032-01-20'),
+(91204, '790119000004', 'A1', '2015-05-05', '2025-05-05'),
+(91205, '790120000005', 'A2', '2021-09-01', '2031-09-01'),
+(91206, '790121000006', 'B1', '2019-11-12', '2029-11-12'),
+(91206, '790121000016', 'A1', '2018-04-08', '2028-04-08'),
+(91207, '790122000007', 'B2', '2020-08-25', '2030-08-25'),
+(91208, '790123000008', 'B2', '2022-02-14', '2032-02-14'),
+(91209, '790124000009', 'C',  '2019-07-30', '2029-07-30'),
+(91210, '790125000010', 'A1', '2020-12-01', '2030-12-01');
 
 -- VEHICLE (9 rows). One vehicle per shipper; shipper 91210 has no vehicle.
 INSERT INTO VEHICLE (VehicleID, ShipperID, Brand, Model, LicensePlate, Color, MaximumLoad, VehicleType) VALUES
@@ -141,9 +141,6 @@ INSERT IGNORE INTO `USER` (UserID, Email, PhoneNumber, PasswordHash, AccountStat
 (91003, 'demo3@parceldelivery.vn', '0919000003', SHA2('Password@123', 256), 'active', '2025-01-01', '1992-01-01', 'male', 'Van', 'Le'),
 (91004, 'demo4@parceldelivery.vn', '0919000004', SHA2('Password@123', 256), 'active', '2025-01-01', '1993-01-01', 'female', 'Thi', 'Pham'),
 (91005, 'demo5@parceldelivery.vn', '0919000005', SHA2('Password@123', 256), 'active', '2025-01-01', '1994-01-01', 'male', 'Van', 'Hoang');
-
-INSERT IGNORE INTO CUSTOMER (UserID, LoyaltyPoint) VALUES
-(91001, 100), (91002, 200), (91003, 300), (91004, 400), (91005, 500);
 
 -- 8: Duy — requires CUSTOMER IDs 91001..91005 from group A.
 INSERT INTO DELIVERY_ORDER (OrderID, CustomerID, PickupAddressDetail, PickupDistrict, PickupProvinceCity, DeliveryAddressDetail, DeliveryDistrict, DeliveryProvinceCity, CreatedDate, ServiceType, PickupContactName, PickupContactPhone, DeliveryContactName, DeliveryContactPhone, Distance, CODAmount, OrderStatus, Note, CompleteDate, CancellationReason) VALUES
