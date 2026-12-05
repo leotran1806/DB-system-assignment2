@@ -130,7 +130,6 @@ BEGIN
         SET v_total_net = v_total_net + (v_delivery_fee - v_commission);
     END LOOP;
     CLOSE earning_cursor;
-
     -- Business policy: 5% from VND 50,000net earnings; 10% from VND 100,000.
     IF v_total_net >= 100000 THEN
         SET v_bonus_rate = 0.10;
@@ -139,7 +138,6 @@ BEGIN
     ELSE
         SET v_bonus_rate = 0.00;
     END IF;
-
     RETURN ROUND(v_total_net * v_bonus_rate, 0);
 END$$
 
