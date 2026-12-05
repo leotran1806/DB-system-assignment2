@@ -144,14 +144,14 @@ INSERT INTO DELIVERY_ORDER (OrderID, CustomerID, PickupAddressDetail, PickupDist
 (92001,91001,'123 Nguyen Van Cu','District 5','Ho Chi Minh City','268 Ly Thuong Kiet','District 10','Ho Chi Minh City','2026-11-01 08:00:00','Standard','Sender 1','0901234501','Receiver 1','0911234501',5.50,100000,'placed','Demo order 1',NULL,NULL),
 (92002,91002,'123 Nguyen Van Cu','District 5','Ho Chi Minh City','268 Ly Thuong Kiet','District 10','Ho Chi Minh City','2026-11-01 08:00:00','Standard','Sender 2','0901234502','Receiver 2','0911234502',5.50,100000,'accepted','Demo order 2',NULL,NULL),
 (92003,91003,'123 Nguyen Van Cu','District 5','Ho Chi Minh City','268 Ly Thuong Kiet','District 10','Ho Chi Minh City','2026-11-01 08:00:00','Standard','Sender 3','0901234503','Receiver 3','0911234503',5.50,100000,'delivering','Demo order 3',NULL,NULL),
-(92004,91004,'123 Nguyen Van Cu','District 5','Ho Chi Minh City','268 Ly Thuong Kiet','District 10','Ho Chi Minh City','2026-11-01 08:00:00','Standard','Sender 4','0901234504','Receiver 4','0911234504',5.50,100000,'completed','Demo order 4','2026-11-01 11:00:00',NULL),
+(92004,91004,'123 Nguyen Van Cu','District 5','Ho Chi Minh City','268 Ly Thuong Kiet','District 10','Ho Chi Minh City','2026-11-01 08:00:00','Standard','Sender 4','0901234504','Receiver 4','0911234504',5.50,100000,'delivering','Demo order 4',NULL,NULL),
 (92005,91005,'123 Nguyen Van Cu','District 5','Ho Chi Minh City','268 Ly Thuong Kiet','District 10','Ho Chi Minh City','2026-11-01 08:00:00','Standard','Sender 5','0901234505','Receiver 5','0911234505',5.50,100000,'cancelled','Demo order 5',NULL,'Customer requested cancellation'),
 -- Additional completed orders to support Group C entities (FEEDBACK, SHIPPER_EARNING):
-(92006,91006,'45 Le Duan','District 1','Ho Chi Minh City','12 Vo Van Ngan','Thu Duc City','Ho Chi Minh City','2026-11-02 08:30:00','Express','Sender 6','0901234506','Receiver 6','0911234506',12.00,0,'completed','Delivered on time','2026-11-02 11:30:00',NULL),
-(92007,91007,'78 Tran Hung Dao','District 5','Ho Chi Minh City','99 Cong Hoa','Tan Binh District','Ho Chi Minh City','2026-11-02 09:15:00','Standard','Sender 7','0901234507','Receiver 7','0911234507',8.20,50000,'completed','Delivered safely','2026-11-02 13:45:00',NULL),
-(92008,91008,'101 Cach Mang Thang 8','District 3','Ho Chi Minh City','55 Nguyen Thi Minh Khai','District 1','Ho Chi Minh City','2026-11-03 14:00:00','Standard','Sender 8','0901234508','Receiver 8','0911234508',4.50,200000,'completed','Fragile item delivered','2026-11-03 16:00:00',NULL),
-(92009,91009,'202 Hoang Van Thu','Phu Nhuan District','Ho Chi Minh City','15 Ba Huyen Thanh Quan','District 3','Ho Chi Minh City','2026-11-04 08:00:00','Express','Sender 9','0901234509','Receiver 9','0911234509',6.00,0,'completed','Fast delivery completed','2026-11-04 10:00:00',NULL),
-(92010,91010,'88 Nguyen Trai','District 5','Ho Chi Minh City','33 Dien Bien Phu','Binh Thanh District','Ho Chi Minh City','2026-11-04 13:00:00','Standard','Sender 10','0901234510','Receiver 10','0911234510',7.50,150000,'completed','Delivered to recipient','2026-11-04 15:30:00',NULL);
+(92006,91006,'45 Le Duan','District 1','Ho Chi Minh City','12 Vo Van Ngan','Thu Duc City','Ho Chi Minh City','2026-11-02 08:30:00','Express','Sender 6','0901234506','Receiver 6','0911234506',12.00,0,'delivering','Delivered on time',NULL,NULL),
+(92007,91007,'78 Tran Hung Dao','District 5','Ho Chi Minh City','99 Cong Hoa','Tan Binh District','Ho Chi Minh City','2026-11-02 09:15:00','Standard','Sender 7','0901234507','Receiver 7','0911234507',8.20,50000,'delivering','Delivered safely',NULL,NULL),
+(92008,91008,'101 Cach Mang Thang 8','District 3','Ho Chi Minh City','55 Nguyen Thi Minh Khai','District 1','Ho Chi Minh City','2026-11-03 14:00:00','Standard','Sender 8','0901234508','Receiver 8','0911234508',4.50,200000,'delivering','Fragile item delivered',NULL,NULL),
+(92009,91009,'202 Hoang Van Thu','Phu Nhuan District','Ho Chi Minh City','15 Ba Huyen Thanh Quan','District 3','Ho Chi Minh City','2026-11-04 08:00:00','Express','Sender 9','0901234509','Receiver 9','0911234509',6.00,0,'delivering','Fast delivery completed',NULL,NULL),
+(92010,91010,'88 Nguyen Trai','District 5','Ho Chi Minh City','33 Dien Bien Phu','Binh Thanh District','Ho Chi Minh City','2026-11-04 13:00:00','Standard','Sender 10','0901234510','Receiver 10','0911234510',7.50,150000,'delivering','Delivered to recipient',NULL,NULL);
 
 -- 9) PACKAGE — at least one package for each seeded delivery order.
 INSERT INTO `PACKAGE` (PackageID, OrderID, PackageDescription, PackageCategory, Weight, Length, Width, Height, DeclaredValue, IsFragile) VALUES
@@ -177,6 +177,14 @@ INSERT INTO DELIVERY_ASSIGNMENT (OrderID, AssignmentNo, ShipperID, AssignedDate,
 (92008, 1, 91201, '2026-11-03 14:20:00', '2026-11-03 14:30:00', '2026-11-03 16:00:00', 'completed', NULL),
 (92009, 1, 91206, '2026-11-04 08:20:00', '2026-11-04 08:30:00', '2026-11-04 10:00:00', 'completed', NULL),
 (92010, 1, 91202, '2026-11-04 13:20:00', '2026-11-04 13:30:00', '2026-11-04 15:30:00', 'completed', NULL);
+
+-- Complete the orders after their completed assignments exist.
+UPDATE DELIVERY_ORDER SET OrderStatus = 'completed', CompleteDate = '2026-11-01 11:00:00' WHERE OrderID = 92004;
+UPDATE DELIVERY_ORDER SET OrderStatus = 'completed', CompleteDate = '2026-11-02 11:30:00' WHERE OrderID = 92006;
+UPDATE DELIVERY_ORDER SET OrderStatus = 'completed', CompleteDate = '2026-11-02 13:45:00' WHERE OrderID = 92007;
+UPDATE DELIVERY_ORDER SET OrderStatus = 'completed', CompleteDate = '2026-11-03 16:00:00' WHERE OrderID = 92008;
+UPDATE DELIVERY_ORDER SET OrderStatus = 'completed', CompleteDate = '2026-11-04 10:00:00' WHERE OrderID = 92009;
+UPDATE DELIVERY_ORDER SET OrderStatus = 'completed', CompleteDate = '2026-11-04 15:30:00' WHERE OrderID = 92010;
 --
 -- 11: Duy — requires USER IDs 91001..91005 from group A.
 INSERT INTO ORDER_STATUS_LOG (StatusLogID,OrderID,ChangedByUserID,Status,ChangedDate,Note) VALUES
