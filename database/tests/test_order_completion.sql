@@ -62,4 +62,4 @@ BEGIN
 END$$
 DELIMITER ;
 CALL duy_test_order_completion();
-DROP PROCEDURE duy_test_order_completion;\n
+DROP PROCEDURE duy_test_order_completion;
