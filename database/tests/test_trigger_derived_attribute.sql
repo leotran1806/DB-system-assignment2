@@ -1,10 +1,3 @@
--- test_trigger2.sql | A2 - Section 2.2.2 Derived Attribute Trigger Test Suite
--- Author: Lê Tuấn
--- Tests derivation of SHIPPER.AverageRating from FEEDBACK (INSERT, UPDATE, DELETE)
--- Uses integrated 91xxx IDs: Shippers 91207, 91208 (baseline 0.00) and active Customers 91001, 91002.
-
-USE parcel_delivery;
-
 DELIMITER $$
 
 DROP PROCEDURE IF EXISTS tuan_test_trigger2$$
@@ -44,7 +37,12 @@ BEGIN
     -- ------------------------------------------------------------------------
     START TRANSACTION;
     INSERT INTO DELIVERY_ORDER (OrderID, CustomerID, PickupAddressDetail, PickupDistrict, PickupProvinceCity, DeliveryAddressDetail, DeliveryDistrict, DeliveryProvinceCity, CreatedDate, ServiceType, PickupContactName, PickupContactPhone, DeliveryContactName, DeliveryContactPhone, Distance, CODAmount, OrderStatus, Note, CompleteDate, CancellationReason)
-    VALUES (99001, 91001, '10 Le Loi', 'District 1', 'Ho Chi Minh City', '20 Nguyen Hue', 'District 1', 'Ho Chi Minh City', '2026-11-05 08:00:00', 'Standard', 'Test Sender 1', '0909999001', 'Test Receiver 1', '0919999001', 3.00, 0, 'completed', 'Trigger test order 1', '2026-11-05 09:00:00', NULL);
+    VALUES (99001, 91001, '10 Le Loi', 'District 1', 'Ho Chi Minh City', '20 Nguyen Hue', 'District 1', 'Ho Chi Minh City', '2026-11-05 08:00:00', 'Standard', 'Test Sender 1', '0909999001', 'Test Receiver 1', '0919999001', 3.00, 0, 'accepted', 'Trigger test order 1', NULL, NULL);
+
+    INSERT INTO DELIVERY_ASSIGNMENT (OrderID, AssignmentNo, ShipperID, AssignedDate, AcceptedDate, CompleteDate, AssignmentStatus, RejectionReason)
+    VALUES (99001, 1, 91208, '2026-11-05 08:05:00', '2026-11-05 08:10:00', '2026-11-05 09:00:00', 'completed', NULL);
+
+    UPDATE DELIVERY_ORDER SET OrderStatus = 'completed', CompleteDate = '2026-11-05 09:00:00' WHERE OrderID = 99001;
 
     INSERT INTO FEEDBACK (FeedbackID, OrderID, CustomerID, ShipperID, Rating, Comment, CreatedDate, FeedbackType)
     VALUES (95001, 99001, 91001, 91208, 4, 'Test customer review 4 stars', NOW(), 'customer');
@@ -61,8 +59,15 @@ BEGIN
     -- ------------------------------------------------------------------------
     START TRANSACTION;
     INSERT INTO DELIVERY_ORDER (OrderID, CustomerID, PickupAddressDetail, PickupDistrict, PickupProvinceCity, DeliveryAddressDetail, DeliveryDistrict, DeliveryProvinceCity, CreatedDate, ServiceType, PickupContactName, PickupContactPhone, DeliveryContactName, DeliveryContactPhone, Distance, CODAmount, OrderStatus, Note, CompleteDate, CancellationReason) VALUES
-    (99001, 91001, '10 Le Loi', 'District 1', 'Ho Chi Minh City', '20 Nguyen Hue', 'District 1', 'Ho Chi Minh City', '2026-11-05 08:00:00', 'Standard', 'Test Sender 1', '0909999001', 'Test Receiver 1', '0919999001', 3.00, 0, 'completed', 'Trigger test order 1', '2026-11-05 09:00:00', NULL),
-    (99002, 91002, '15 Dong Khoi', 'District 1', 'Ho Chi Minh City', '25 Hai Ba Trung', 'District 3', 'Ho Chi Minh City', '2026-11-05 10:00:00', 'Express', 'Test Sender 2', '0909999002', 'Test Receiver 2', '0919999002', 4.00, 0, 'completed', 'Trigger test order 2', '2026-11-05 11:00:00', NULL);
+    (99001, 91001, '10 Le Loi', 'District 1', 'Ho Chi Minh City', '20 Nguyen Hue', 'District 1', 'Ho Chi Minh City', '2026-11-05 08:00:00', 'Standard', 'Test Sender 1', '0909999001', 'Test Receiver 1', '0919999001', 3.00, 0, 'accepted', 'Trigger test order 1', NULL, NULL),
+    (99002, 91002, '15 Dong Khoi', 'District 1', 'Ho Chi Minh City', '25 Hai Ba Trung', 'District 3', 'Ho Chi Minh City', '2026-11-05 10:00:00', 'Express', 'Test Sender 2', '0909999002', 'Test Receiver 2', '0919999002', 4.00, 0, 'accepted', 'Trigger test order 2', NULL, NULL);
+
+    INSERT INTO DELIVERY_ASSIGNMENT (OrderID, AssignmentNo, ShipperID, AssignedDate, AcceptedDate, CompleteDate, AssignmentStatus, RejectionReason) VALUES
+    (99001, 1, 91208, '2026-11-05 08:05:00', '2026-11-05 08:10:00', '2026-11-05 09:00:00', 'completed', NULL),
+    (99002, 1, 91208, '2026-11-05 10:05:00', '2026-11-05 10:10:00', '2026-11-05 11:00:00', 'completed', NULL);
+
+    UPDATE DELIVERY_ORDER SET OrderStatus = 'completed', CompleteDate = '2026-11-05 09:00:00' WHERE OrderID = 99001;
+    UPDATE DELIVERY_ORDER SET OrderStatus = 'completed', CompleteDate = '2026-11-05 11:00:00' WHERE OrderID = 99002;
 
     INSERT INTO FEEDBACK (FeedbackID, OrderID, CustomerID, ShipperID, Rating, Comment, CreatedDate, FeedbackType)
     VALUES (95001, 99001, 91001, 91208, 4, 'Test review 1', NOW(), 'customer');
@@ -81,7 +86,12 @@ BEGIN
     -- ------------------------------------------------------------------------
     START TRANSACTION;
     INSERT INTO DELIVERY_ORDER (OrderID, CustomerID, PickupAddressDetail, PickupDistrict, PickupProvinceCity, DeliveryAddressDetail, DeliveryDistrict, DeliveryProvinceCity, CreatedDate, ServiceType, PickupContactName, PickupContactPhone, DeliveryContactName, DeliveryContactPhone, Distance, CODAmount, OrderStatus, Note, CompleteDate, CancellationReason)
-    VALUES (99001, 91001, '10 Le Loi', 'District 1', 'Ho Chi Minh City', '20 Nguyen Hue', 'District 1', 'Ho Chi Minh City', '2026-11-05 08:00:00', 'Standard', 'Test Sender 1', '0909999001', 'Test Receiver 1', '0919999001', 3.00, 0, 'completed', 'Trigger test order 1', '2026-11-05 09:00:00', NULL);
+    VALUES (99001, 91001, '10 Le Loi', 'District 1', 'Ho Chi Minh City', '20 Nguyen Hue', 'District 1', 'Ho Chi Minh City', '2026-11-05 08:00:00', 'Standard', 'Test Sender 1', '0909999001', 'Test Receiver 1', '0919999001', 3.00, 0, 'accepted', 'Trigger test order 1', NULL, NULL);
+
+    INSERT INTO DELIVERY_ASSIGNMENT (OrderID, AssignmentNo, ShipperID, AssignedDate, AcceptedDate, CompleteDate, AssignmentStatus, RejectionReason)
+    VALUES (99001, 1, 91208, '2026-11-05 08:05:00', '2026-11-05 08:10:00', '2026-11-05 09:00:00', 'completed', NULL);
+
+    UPDATE DELIVERY_ORDER SET OrderStatus = 'completed', CompleteDate = '2026-11-05 09:00:00' WHERE OrderID = 99001;
 
     INSERT INTO FEEDBACK (FeedbackID, OrderID, CustomerID, ShipperID, Rating, Comment, CreatedDate, FeedbackType)
     VALUES (95001, 99001, 91001, 91208, 4, 'Customer review', NOW(), 'customer');
@@ -100,8 +110,15 @@ BEGIN
     -- ------------------------------------------------------------------------
     START TRANSACTION;
     INSERT INTO DELIVERY_ORDER (OrderID, CustomerID, PickupAddressDetail, PickupDistrict, PickupProvinceCity, DeliveryAddressDetail, DeliveryDistrict, DeliveryProvinceCity, CreatedDate, ServiceType, PickupContactName, PickupContactPhone, DeliveryContactName, DeliveryContactPhone, Distance, CODAmount, OrderStatus, Note, CompleteDate, CancellationReason) VALUES
-    (99001, 91001, '10 Le Loi', 'District 1', 'Ho Chi Minh City', '20 Nguyen Hue', 'District 1', 'Ho Chi Minh City', '2026-11-05 08:00:00', 'Standard', 'Test Sender 1', '0909999001', 'Test Receiver 1', '0919999001', 3.00, 0, 'completed', 'Trigger test order 1', '2026-11-05 09:00:00', NULL),
-    (99002, 91002, '15 Dong Khoi', 'District 1', 'Ho Chi Minh City', '25 Hai Ba Trung', 'District 3', 'Ho Chi Minh City', '2026-11-05 10:00:00', 'Express', 'Test Sender 2', '0909999002', 'Test Receiver 2', '0919999002', 4.00, 0, 'completed', 'Trigger test order 2', '2026-11-05 11:00:00', NULL);
+    (99001, 91001, '10 Le Loi', 'District 1', 'Ho Chi Minh City', '20 Nguyen Hue', 'District 1', 'Ho Chi Minh City', '2026-11-05 08:00:00', 'Standard', 'Test Sender 1', '0909999001', 'Test Receiver 1', '0919999001', 3.00, 0, 'accepted', 'Trigger test order 1', NULL, NULL),
+    (99002, 91002, '15 Dong Khoi', 'District 1', 'Ho Chi Minh City', '25 Hai Ba Trung', 'District 3', 'Ho Chi Minh City', '2026-11-05 10:00:00', 'Express', 'Test Sender 2', '0909999002', 'Test Receiver 2', '0919999002', 4.00, 0, 'accepted', 'Trigger test order 2', NULL, NULL);
+
+    INSERT INTO DELIVERY_ASSIGNMENT (OrderID, AssignmentNo, ShipperID, AssignedDate, AcceptedDate, CompleteDate, AssignmentStatus, RejectionReason) VALUES
+    (99001, 1, 91208, '2026-11-05 08:05:00', '2026-11-05 08:10:00', '2026-11-05 09:00:00', 'completed', NULL),
+    (99002, 1, 91208, '2026-11-05 10:05:00', '2026-11-05 10:10:00', '2026-11-05 11:00:00', 'completed', NULL);
+
+    UPDATE DELIVERY_ORDER SET OrderStatus = 'completed', CompleteDate = '2026-11-05 09:00:00' WHERE OrderID = 99001;
+    UPDATE DELIVERY_ORDER SET OrderStatus = 'completed', CompleteDate = '2026-11-05 11:00:00' WHERE OrderID = 99002;
 
     INSERT INTO FEEDBACK (FeedbackID, OrderID, CustomerID, ShipperID, Rating, Comment, CreatedDate, FeedbackType)
     VALUES (95001, 99001, 91001, 91208, 4, 'Initial 4 star review', NOW(), 'customer');
@@ -123,8 +140,15 @@ BEGIN
     -- ------------------------------------------------------------------------
     START TRANSACTION;
     INSERT INTO DELIVERY_ORDER (OrderID, CustomerID, PickupAddressDetail, PickupDistrict, PickupProvinceCity, DeliveryAddressDetail, DeliveryDistrict, DeliveryProvinceCity, CreatedDate, ServiceType, PickupContactName, PickupContactPhone, DeliveryContactName, DeliveryContactPhone, Distance, CODAmount, OrderStatus, Note, CompleteDate, CancellationReason) VALUES
-    (99001, 91001, '10 Le Loi', 'District 1', 'Ho Chi Minh City', '20 Nguyen Hue', 'District 1', 'Ho Chi Minh City', '2026-11-05 08:00:00', 'Standard', 'Test Sender 1', '0909999001', 'Test Receiver 1', '0919999001', 3.00, 0, 'completed', 'Trigger test order 1', '2026-11-05 09:00:00', NULL),
-    (99002, 91002, '15 Dong Khoi', 'District 1', 'Ho Chi Minh City', '25 Hai Ba Trung', 'District 3', 'Ho Chi Minh City', '2026-11-05 10:00:00', 'Express', 'Test Sender 2', '0909999002', 'Test Receiver 2', '0919999002', 4.00, 0, 'completed', 'Trigger test order 2', '2026-11-05 11:00:00', NULL);
+    (99001, 91001, '10 Le Loi', 'District 1', 'Ho Chi Minh City', '20 Nguyen Hue', 'District 1', 'Ho Chi Minh City', '2026-11-05 08:00:00', 'Standard', 'Test Sender 1', '0909999001', 'Test Receiver 1', '0919999001', 3.00, 0, 'accepted', 'Trigger test order 1', NULL, NULL),
+    (99002, 91002, '15 Dong Khoi', 'District 1', 'Ho Chi Minh City', '25 Hai Ba Trung', 'District 3', 'Ho Chi Minh City', '2026-11-05 10:00:00', 'Express', 'Test Sender 2', '0909999002', 'Test Receiver 2', '0919999002', 4.00, 0, 'accepted', 'Trigger test order 2', NULL, NULL);
+
+    INSERT INTO DELIVERY_ASSIGNMENT (OrderID, AssignmentNo, ShipperID, AssignedDate, AcceptedDate, CompleteDate, AssignmentStatus, RejectionReason) VALUES
+    (99001, 1, 91208, '2026-11-05 08:05:00', '2026-11-05 08:10:00', '2026-11-05 09:00:00', 'completed', NULL),
+    (99002, 1, 91208, '2026-11-05 10:05:00', '2026-11-05 10:10:00', '2026-11-05 11:00:00', 'completed', NULL);
+
+    UPDATE DELIVERY_ORDER SET OrderStatus = 'completed', CompleteDate = '2026-11-05 09:00:00' WHERE OrderID = 99001;
+    UPDATE DELIVERY_ORDER SET OrderStatus = 'completed', CompleteDate = '2026-11-05 11:00:00' WHERE OrderID = 99002;
 
     INSERT INTO FEEDBACK (FeedbackID, OrderID, CustomerID, ShipperID, Rating, Comment, CreatedDate, FeedbackType)
     VALUES (95001, 99001, 91001, 91208, 2, 'Review to move', NOW(), 'customer');
@@ -150,7 +174,12 @@ BEGIN
     -- ------------------------------------------------------------------------
     START TRANSACTION;
     INSERT INTO DELIVERY_ORDER (OrderID, CustomerID, PickupAddressDetail, PickupDistrict, PickupProvinceCity, DeliveryAddressDetail, DeliveryDistrict, DeliveryProvinceCity, CreatedDate, ServiceType, PickupContactName, PickupContactPhone, DeliveryContactName, DeliveryContactPhone, Distance, CODAmount, OrderStatus, Note, CompleteDate, CancellationReason)
-    VALUES (99001, 91001, '10 Le Loi', 'District 1', 'Ho Chi Minh City', '20 Nguyen Hue', 'District 1', 'Ho Chi Minh City', '2026-11-05 08:00:00', 'Standard', 'Test Sender 1', '0909999001', 'Test Receiver 1', '0919999001', 3.00, 0, 'completed', 'Trigger test order 1', '2026-11-05 09:00:00', NULL);
+    VALUES (99001, 91001, '10 Le Loi', 'District 1', 'Ho Chi Minh City', '20 Nguyen Hue', 'District 1', 'Ho Chi Minh City', '2026-11-05 08:00:00', 'Standard', 'Test Sender 1', '0909999001', 'Test Receiver 1', '0919999001', 3.00, 0, 'accepted', 'Trigger test order 1', NULL, NULL);
+
+    INSERT INTO DELIVERY_ASSIGNMENT (OrderID, AssignmentNo, ShipperID, AssignedDate, AcceptedDate, CompleteDate, AssignmentStatus, RejectionReason)
+    VALUES (99001, 1, 91208, '2026-11-05 08:05:00', '2026-11-05 08:10:00', '2026-11-05 09:00:00', 'completed', NULL);
+
+    UPDATE DELIVERY_ORDER SET OrderStatus = 'completed', CompleteDate = '2026-11-05 09:00:00' WHERE OrderID = 99001;
 
     INSERT INTO FEEDBACK (FeedbackID, OrderID, CustomerID, ShipperID, Rating, Comment, CreatedDate, FeedbackType)
     VALUES (95001, 99001, 91001, 91208, 5, 'Single customer review', NOW(), 'customer');
