@@ -206,25 +206,28 @@ INSERT INTO ORDER_STATUS_LOG (StatusLogID,OrderID,ChangedByUserID,Status,Changed
 
 -- ============================================================================
 -- GROUP C DATA: PAYMENT — Lê Tuấn (6 rows)
+-- Pricing rule: Standard = 20,000 + 10,000 * Distance; Express = 30,000 + 15,000 * Distance
+-- Payment.Amount = DeliveryFee - TotalDiscountAmount (Semantic Constraints #9 & #10)
 -- ============================================================================
 INSERT INTO PAYMENT (PaymentID, OrderID, PaymentMethod, PaidBy, Amount, PaymentStatus, TransactionCode, PaymentDate) VALUES
-(1, 92001, 'e_wallet', 'sender', 100000.00, 'completed', 'TXN202611010001', '2026-11-01 08:05:00'),
-(2, 92002, 'card', 'sender', 100000.00, 'completed', 'TXN202611010002', '2026-11-01 08:10:00'),
-(3, 92003, 'cash', 'recipient', 100000.00, 'completed', 'TXN202611010003', '2026-11-01 10:15:00'),
-(4, 92004, 'cash', 'sender', 100000.00, 'completed', 'TXN202611010004', '2026-11-01 08:00:00'),
-(5, 92006, 'e_wallet', 'sender', 150000.00, 'completed', 'TXN202611020005', '2026-11-02 09:05:00'),
-(6, 92007, 'card', 'sender', 80000.00, 'completed', 'TXN202611020006', '2026-11-02 10:10:00');
+(1, 92004, 'cash',     'sender',    37500.00,  'completed', 'TXN202611010001', '2026-11-01 08:05:00'),
+(2, 92006, 'e_wallet', 'sender',    189000.00, 'completed', 'TXN202611020002', '2026-11-02 08:35:00'),
+(3, 92007, 'card',     'sender',    77000.00,  'completed', 'TXN202611020003', '2026-11-02 09:20:00'),
+(4, 92008, 'cash',     'recipient', 65000.00,  'completed', 'TXN202611030004', '2026-11-03 16:00:00'),
+(5, 92009, 'e_wallet', 'sender',    90000.00,  'completed', 'TXN202611040005', '2026-11-04 08:05:00'),
+(6, 92010, 'cash',     'recipient', 95000.00,  'completed', 'TXN202611040006', '2026-11-04 15:30:00');
 
 -- ============================================================================
 -- GROUP C DATA: APPLIED_TO — Lê Tuấn (6 rows)
+-- Every discount satisfies MinimumOrderValue, DiscountType/Value, and MaximumDiscount (#8 & #9)
 -- ============================================================================
 INSERT INTO APPLIED_TO (OrderID, PromotionID, DiscountAmount, AppliedDate) VALUES
-(92001, 1, 10000.00, '2026-11-01 08:00:00'),
+(92001, 1, 7500.00,  '2026-11-01 08:00:00'),
 (92002, 2, 25000.00, '2026-11-01 08:00:00'),
-(92004, 3, 40000.00, '2026-11-01 08:00:00'),
-(92006, 1, 15000.00, '2026-11-02 08:30:00'),
+(92004, 3, 37500.00, '2026-11-01 08:00:00'),
+(92006, 1, 21000.00, '2026-11-02 08:30:00'),
 (92007, 2, 25000.00, '2026-11-02 09:15:00'),
-(92008, 4, 30000.00, '2026-11-03 14:00:00');
+(92009, 4, 30000.00, '2026-11-04 08:00:00');
 
 -- ============================================================================
 -- GROUP C DATA: POINT_TRANSACTION — Lê Tuấn (7 rows)
@@ -252,15 +255,16 @@ INSERT INTO FEEDBACK (FeedbackID, OrderID, CustomerID, ShipperID, Rating, Commen
 
 -- ============================================================================
 -- GROUP C DATA: SHIPPER_EARNING — Lê Tuấn (6 rows)
--- NetEarning is automatically computed as DeliveryFee - PlatformCommission.
+-- DeliveryFee follows the pricing rule; PlatformCommission = 20% of DeliveryFee.
+-- NetEarning is derived dynamically as DeliveryFee - PlatformCommission (#11 & #12).
 -- ============================================================================
 INSERT INTO SHIPPER_EARNING (EarningID, ShipperID, OrderID, DeliveryFee, PlatformCommission, EarningDate, PayoutStatus, PayoutDate) VALUES
-(1, 91201, 92004, 100000.00, 20000.00, '2026-11-01 11:00:00', 'paid', '2026-11-01 18:00:00'),
-(2, 91202, 92006, 150000.00, 30000.00, '2026-11-02 11:30:00', 'paid', '2026-11-02 18:00:00'),
-(3, 91203, 92007, 80000.00, 16000.00, '2026-11-02 13:45:00', 'paid', '2026-11-02 18:00:00'),
-(4, 91201, 92008, 120000.00, 24000.00, '2026-11-03 16:00:00', 'pending', NULL),
-(5, 91206, 92009, 200000.00, 40000.00, '2026-11-04 10:00:00', 'pending', NULL),
-(6, 91202, 92010, 180000.00, 36000.00, '2026-11-04 15:30:00', 'paid', '2026-11-04 19:00:00');
+(1, 91201, 92004, 75000.00,  15000.00, '2026-11-01 11:00:00', 'paid',    '2026-11-01 18:00:00'),
+(2, 91202, 92006, 210000.00, 42000.00, '2026-11-02 11:30:00', 'paid',    '2026-11-02 18:00:00'),
+(3, 91203, 92007, 102000.00, 20400.00, '2026-11-02 13:45:00', 'paid',    '2026-11-02 18:00:00'),
+(4, 91201, 92008, 65000.00,  13000.00, '2026-11-03 16:00:00', 'pending', NULL),
+(5, 91206, 92009, 120000.00, 24000.00, '2026-11-04 10:00:00', 'pending', NULL),
+(6, 91202, 92010, 95000.00,  19000.00, '2026-11-04 15:30:00', 'paid',    '2026-11-04 19:00:00');
 
 -- Verification of row counts for Group B:
 SELECT COUNT(*) AS DeliveryOrderCount FROM DELIVERY_ORDER;
