@@ -9,9 +9,9 @@
   <div class="section-heading"><div><h2>Revenue by shipper</h2></div></div>
   <form method="post" class="inline-form">
     <input type="hidden" name="action" value="revenue">
-    <div class="field"><label for="revenue_from">Start date *</label><input id="revenue_from" type="date" name="from_date" required value="{{ form_data.get('from_date', '') if active_action == 'revenue' else '' }}"></div>
-    <div class="field"><label for="revenue_to">End date *</label><input id="revenue_to" type="date" name="to_date" required value="{{ form_data.get('to_date', '') if active_action == 'revenue' else '' }}"></div>
-    <div class="field"><label for="min_orders">Minimum orders</label><input id="min_orders" type="number" name="min_orders" min="0" step="1" value="{{ form_data.get('min_orders', '0') if active_action == 'revenue' else '0' }}"></div>
+    <div class="field"><label for="revenue_from">Start date *</label><input id="revenue_from" type="date" name="from_date"  value="{{ form_data.get('from_date', '') if active_action == 'revenue' else '' }}"></div>
+    <div class="field"><label for="revenue_to">End date *</label><input id="revenue_to" type="date" name="to_date"  value="{{ form_data.get('to_date', '') if active_action == 'revenue' else '' }}"></div>
+    <div class="field"><label for="min_orders">Minimum orders</label><input id="min_orders" type="number" name="min_orders" step="1" value="{{ form_data.get('min_orders', '0') if active_action == 'revenue' else '0' }}"></div>
     <div class="field actions"><button class="btn btn-primary" type="submit">Run report</button></div>
   </form>
   {% if revenue is not none %}
@@ -28,7 +28,7 @@
     <form method="post" class="stack">
       <input type="hidden" name="action" value="reputation">
       <div class="field"><label for="rep_id">Shipper *</label>
-        <select id="rep_id" name="shipper_id" required><option value="">Select a shipper</option>{% for shipper in shippers %}<option value="{{ shipper.UserID }}" {{ 'selected' if active_action == 'reputation' and form_data.get('shipper_id')|string == shipper.UserID|string else '' }}>{{ shipper.FullName }} (#{{ shipper.UserID }})</option>{% endfor %}</select>
+        <select id="rep_id" name="shipper_id" ><option value="">Select a shipper</option>{% for shipper in shippers %}<option value="{{ shipper.UserID }}" {{ 'selected' if active_action == 'reputation' and form_data.get('shipper_id')|string == shipper.UserID|string else '' }}>{{ shipper.FullName }} (#{{ shipper.UserID }})</option>{% endfor %}</select>
       </div>
       <button class="btn btn-primary" type="submit">Calculate reputation</button>
     </form>
@@ -40,10 +40,10 @@
     <form method="post" class="stack">
       <input type="hidden" name="action" value="bonus">
       <div class="field"><label for="bonus_id">Shipper *</label>
-        <select id="bonus_id" name="shipper_id" required><option value="">Select a shipper</option>{% for shipper in shippers %}<option value="{{ shipper.UserID }}" {{ 'selected' if active_action == 'bonus' and form_data.get('shipper_id')|string == shipper.UserID|string else '' }}>{{ shipper.FullName }} (#{{ shipper.UserID }})</option>{% endfor %}</select>
+        <select id="bonus_id" name="shipper_id" ><option value="">Select a shipper</option>{% for shipper in shippers %}<option value="{{ shipper.UserID }}" {{ 'selected' if active_action == 'bonus' and form_data.get('shipper_id')|string == shipper.UserID|string else '' }}>{{ shipper.FullName }} (#{{ shipper.UserID }})</option>{% endfor %}</select>
       </div>
-      <div class="field"><label for="bonus_from">Start date *</label><input id="bonus_from" type="date" name="from_date" required value="{{ form_data.get('from_date', '') if active_action == 'bonus' else '' }}"></div>
-      <div class="field"><label for="bonus_to">End date *</label><input id="bonus_to" type="date" name="to_date" required value="{{ form_data.get('to_date', '') if active_action == 'bonus' else '' }}"></div>
+      <div class="field"><label for="bonus_from">Start date *</label><input id="bonus_from" type="date" name="from_date"  value="{{ form_data.get('from_date', '') if active_action == 'bonus' else '' }}"></div>
+      <div class="field"><label for="bonus_to">End date *</label><input id="bonus_to" type="date" name="to_date"  value="{{ form_data.get('to_date', '') if active_action == 'bonus' else '' }}"></div>
       <button class="btn btn-primary" type="submit">Calculate bonus</button>
     </form>
     {% if bonus is not none %}<div class="result"><span class="muted">Calculated bonus</span><strong class="result-value">{{ bonus|vnd }}</strong></div>{% endif %}
